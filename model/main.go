@@ -281,6 +281,7 @@ func migrateDB() error {
 		&CustomOAuthProvider{},
 		&UserOAuthBinding{},
 		&PerfMetric{},
+		&TokenBudget{}, // [TT-PATCH] 周期预算表
 	)
 	if err != nil {
 		return err

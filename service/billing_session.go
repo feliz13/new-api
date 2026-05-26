@@ -74,6 +74,10 @@ func (s *BillingSession) Settle(actualQuota int) error {
 	if s.funding.Source() == BillingSourceSubscription {
 		s.relayInfo.SubscriptionPostDelta += int64(delta)
 	}
+	// [TT-PATCH] 结算周期预算差值
+	if !s.relayInfo.IsPlayground {
+		SettlePeriodBudget(s.relayInfo.TokenId, delta)
+	}
 	s.settled = true
 	return tokenErr
 }
@@ -118,6 +122,8 @@ func (s *BillingSession) Refund(c *gin.Context) {
 			if err := model.IncreaseTokenQuota(tokenId, tokenKey, tokenConsumed); err != nil {
 				common.SysLog("error refunding token quota: " + err.Error())
 			}
+			// [TT-PATCH] 退还周期预算
+			RefundPeriodBudget(tokenId, tokenConsumed)
 		}
 	})
 }

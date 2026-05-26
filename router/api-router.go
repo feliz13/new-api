@@ -278,6 +278,21 @@ func SetApiRouter(router *gin.Engine) {
 			tokenRoute.DELETE("/:id", controller.DeleteToken)
 			tokenRoute.POST("/batch", controller.DeleteTokenBatch)
 			tokenRoute.POST("/batch/keys", middleware.CriticalRateLimit(), middleware.DisableCache(), controller.GetTokenKeysBatch)
+			// [TT-PATCH] 预算管理路由
+			tokenRoute.GET("/:id/budget", controller.GetTokenBudget)
+			tokenRoute.PUT("/:id/budget", controller.UpdateTokenBudget)
+			tokenRoute.DELETE("/:id/budget", controller.DeleteTokenBudgetHandler)
+		}
+
+		// [TT-PATCH] 预算自助查询（Key Bearer 鉴权）+ 选项查询
+		budgetRoute := apiRouter.Group("/budget")
+		{
+			budgetRoute.GET("/options", controller.GetBudgetOptions)
+			budgetSelfRoute := budgetRoute.Group("")
+			budgetSelfRoute.Use(middleware.CORS(), middleware.TokenAuthReadOnly())
+			{
+				budgetSelfRoute.GET("/self", controller.GetBudgetSelf)
+			}
 		}
 
 		usageRoute := apiRouter.Group("/usage")
